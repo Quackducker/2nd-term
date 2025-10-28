@@ -1,7 +1,9 @@
 ﻿Public Class Form1
-    Dim artworks As New List(Of Artwork)
 
-    Public Class Artwork
+    Dim artworkList As New List(Of ArtworkDetail)
+
+
+    Public Class ArtworkDetail
         Public Property Title As String
         Public Property Artist As String
         Public Property Price As Double
@@ -15,57 +17,69 @@
         End Sub
     End Class
 
-    Private Sub txtAdd_Click(sender As Object, e As EventArgs) Handles txtAdd.Click
-        Dim title As String = txtTitle.Text
-        Dim artist As String = txtName.Text
-        Dim price As Double = Convert.ToDouble(txtPrice.Text)
-        Dim category As String = ComboBox1.SelectedItem.ToString()
 
-        Dim newArtwork As New Artwork(title, artist, price, category)
-        artworks.Add(newArtwork)
+    Private Sub btnAddArtwork_Click(sender As Object, e As EventArgs) Handles btnAddArtwork.Click
 
-        UpdateDataGridView()
+        Dim title As String = Me.lable.Text
+        Dim artist As String = txtArtistName.Text
+        Dim price As Double = Convert.ToDouble(txtArtworkPrice.Text)
+        Dim category As String = cmbArtworkCategory.SelectedItem.ToString()
+
+
+        Dim newArtwork As New ArtworkDetail(title, artist, price, category)
+
+        artworkList.Add(newArtwork)
+
+
+        RefreshDataGridView()
     End Sub
 
-    Private Sub UpdateDataGridView()
-        DataGridView1.Rows.Clear()
+    Private Sub RefreshDataGridView()
+        dgvArtworkList.Rows.Clear()
 
-        For Each artwork As Artwork In artworks
-            DataGridView1.Rows.Add(artwork.Title, artwork.Artist, artwork.Category, artwork.Price)
+
+        For Each artwork As ArtworkDetail In artworkList
+            dgvArtworkList.Rows.Add(artwork.Title, artwork.Artist, artwork.Category, artwork.Price)
         Next
     End Sub
 
-    Private Sub txtAnalyze_Click(sender As Object, e As EventArgs) Handles txtAnalyze.Click
-        If artworks.Count > 0 Then
-            Dim averagePrice = artworks.Average(Function(a) a.Price)
-            Dim highestPriceArtwork = artworks.OrderByDescending(Function(a) a.Price).First()
-            Dim lowestPriceArtwork = artworks.OrderBy(Function(a) a.Price).First()
-            Dim categoryBreakdown = artworks.GroupBy(Function(a) a.Category).
+
+    Private Sub btnAnalyzeArtwork_Click(sender As Object, e As EventArgs) Handles btnAnalyzeArtwork.Click
+        If artworkList.Count > 0 Then
+
+            Dim avgPrice = artworkList.Average(Function(a) a.Price)
+
+
+            Dim highestPriceArtwork = artworkList.OrderByDescending(Function(a) a.Price).First()
+            Dim lowestPriceArtwork = artworkList.OrderBy(Function(a) a.Price).First()
+
+            Dim categoryStats = artworkList.GroupBy(Function(a) a.Category).
                                             Select(Function(g) New With {.Category = g.Key, .Count = g.Count()}).ToList()
-            lblTotalArtworks.Text = "Total # of artworks: " & artworks.Count
-            lblAvgPrice.Text = "Average artwork price: " & averagePrice.ToString("C")
-            lblHighestPrice.Text = "Highest-priced artwork: " & highestPriceArtwork.Title & " by " & highestPriceArtwork.Artist
-            lblLowestPrice.Text = "Lowest-priced artwork: " & lowestPriceArtwork.Title & " by " & lowestPriceArtwork.Artist
+            lblTotalArtworks.Text = "Total Artworks: " & artworkList.Count
+            lblAvgArtworkPrice.Text = "Average Price: " & avgPrice.ToString("C")
+            lblHighestArtwork.Text = "Highest Priced Artwork: " & highestPriceArtwork.Title & " by " & highestPriceArtwork.Artist
+            lblLowestArtwork.Text = "Lowest Priced Artwork: " & lowestPriceArtwork.Title & " by " & lowestPriceArtwork.Artist
 
-
-            Label9.Text = "Category breakdown:"
-            For Each category In categoryBreakdown
-                Label9.Text &= vbCrLf & category.Category & ": " & category.Count
+            lblCategoryBreakdown.Text = "Category Breakdown: "
+            For Each stat In categoryStats
+                lblCategoryBreakdown.Text &= vbCrLf & stat.Category & ": " & stat.Count
             Next
         Else
             MessageBox.Show("No artworks to analyze!")
         End If
     End Sub
+    Private Sub btnClearAll_Click(sender As Object, e As EventArgs) Handles btnClearAll.Click
+        artworkList.Clear()
 
-
-    Private Sub txtClear_Click(sender As Object, e As EventArgs) Handles txtClear.Click
-        artworks.Clear()
-
-        DataGridView1.Rows.Clear()
-
-        txtTitle.Clear()
-        txtName.Clear()
-        txtPrice.Clear()
-        ComboBox1.SelectedIndex = -1
+        dgvArtworkList.Rows.Clear()
+        txtArtworkTitle.Clear()
+        txtArtistName.Clear()
+        txtArtworkPrice.Clear()
+        cmbArtworkCategory.SelectedIndex = -1
+        lblTotalArtworks.Text = "Total Artworks: "
+        lblAvgArtworkPrice.Text = "Average Price: "
+        lblHighestArtwork.Text = "Highest Priced Artwork: "
+        lblLowestArtwork.Text = "Lowest Priced Artwork: "
+        lblCategoryBreakdown.Text = "Category Breakdown: "
     End Sub
 End Class
